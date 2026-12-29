@@ -1,0 +1,100 @@
+[project]
+name = "stock-forecast-mlops"
+version = "1.0.0"
+description = "Previsão do fechamento da ITUB4 com LSTM, servida por API e monitorada em produção."
+readme = "README.md"
+requires-python = ">=3.12,<3.13"
+dependencies = [
+    "fastapi>=0.115",
+    "holidays>=0.60",
+    "numpy>=2.0",
+    "onnxruntime>=1.20",
+    "pandas>=2.2",
+    "prometheus-client>=0.21",
+    "pydantic-settings>=2.6",
+    "uvicorn>=0.32",
+    "yfinance>=1.0",
+]
+
+[project.scripts]
+stock-forecast = "stock_forecast.interfaces.cli:main"
+
+[dependency-groups]
+# Só o treino precisa de PyTorch/MLflow: a imagem de produção fica leve.
+train = [
+    "mlflow>=3.0",
+    "onnx>=1.17",
+    "statsmodels>=0.14",
+    "torch>=2.5",
+]
+dev = [
+    "httpx2>=2.0",
+    "mypy>=1.13",
+    "pandas-stubs>=2.2",
+    "pytest>=8.3",
+    "pytest-cov>=6.0",
+    "pytest-xdist>=3.6",
+    "ruff>=0.8",
+]
+
+[tool.uv]
+default-groups = ["dev", "train"]
+
+# No Linux, usa a build CPU do PyTorch (evita baixar gigabytes de CUDA no CI).
+[[tool.uv.index]]
+name = "pytorch-cpu"
+url = "https://download.pytorch.org/whl/cpu"
+explicit = true
+
+[tool.uv.sources]
+torch = [{ index = "pytorch-cpu", marker = "sys_platform == 'linux'" }]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/stock_forecast"]
+
+[tool.ruff]
+line-length = 100
+src = ["src", "tests"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "SIM", "N", "C4", "RUF", "PL", "PT", "S", "ANN"]
+ignore = ["RUF001", "RUF002", "RUF003"] # caracteres do português em textos
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = ["S101", "PLR2004", "ANN"]
+"src/stock_forecast/composition.py" = ["PLC0415"] # treino importado sob demanda
+
+[tool.ruff.lint.pylint]
+max-args = 9 # construtores de casos de uso recebem as dependências explicitamente
+
+[tool.mypy]
+python_version = "3.12"
+strict = true
+packages = ["stock_forecast"]
+mypy_path = "src"
+
+[[tool.mypy.overrides]]
+module = ["yfinance.*", "onnxruntime.*", "statsmodels.*", "holidays.*", "mlflow.*", "onnx.*"]
+ignore_missing_imports = true
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q --strict-markers"
+filterwarnings = [
+    "ignore::DeprecationWarning",
+    "ignore::torch.jit.TracerWarning",
+    "ignore:Exporting a model to ONNX with a batch_size:UserWarning", # coberto por teste
+]
+
+[tool.coverage.run]
+source = ["stock_forecast"]
+branch = true
+
+[tool.coverage.report]
+fail_under = 85
+show_missing = true
+skip_covered = true

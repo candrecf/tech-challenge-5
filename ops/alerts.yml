@@ -1,0 +1,23 @@
+groups:
+  - name: stock-forecast
+    rules:
+      - alert: ApiForaDoAr
+        expr: up{job="stock-forecast-api"} == 0
+        for: 2m
+        annotations:
+          summary: A API não responde há 2 minutos.
+      - alert: ModeloDegradado
+        expr: model_status == 2
+        for: 5m
+        annotations:
+          summary: O erro recente passou do limite; avalie retreinar ou fazer rollback.
+      - alert: MonitoramentoParado
+        expr: model_status == 3 or time() - model_monitoring_last_success_timestamp_seconds > 3 * 3600
+        for: 15m
+        annotations:
+          summary: O modelo não é avaliado com cotações atuais; verifique a fonte de dados.
+      - alert: ErrosNaApi
+        expr: sum(rate(http_requests_total{status=~"5.."}[5m])) / sum(rate(http_requests_total[5m])) > 0.05
+        for: 5m
+        annotations:
+          summary: Mais de 5% das respostas são erros 5xx.

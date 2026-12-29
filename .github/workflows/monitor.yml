@@ -1,0 +1,31 @@
+name: Monitoramento diário
+
+on:
+  schedule:
+    - cron: "30 22 * * 1-5" # 19h30 em São Paulo, após o fechamento
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  actions: write # para disparar o retreino
+
+jobs:
+  monitor:
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v5
+      - uses: astral-sh/setup-uv@v7
+      - run: uv sync --locked --no-default-groups
+      - name: Avaliar o modelo em produção
+        run: |
+          code=0
+          uv run --no-sync stock-forecast monitor > report.json || code=$?
+          { echo '```json'; cat report.json; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+          case $code in
+            0) ;;
+            2) echo "::warning::Modelo degradado; retreino disparado."
+               gh workflow run retrain.yml ;;
+            *) exit "$code" ;;
+          esac

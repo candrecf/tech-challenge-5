@@ -1,0 +1,13 @@
+.venv/
+__pycache__/
+*.egg-info/
+.mypy_cache/
+.pytest_cache/
+.ruff_cache/
+.coverage*
+dist/
+.env
+.DS_Store
+
+# Estado local de execução: MLflow e histórico de previsões
+var/

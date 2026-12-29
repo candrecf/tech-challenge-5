@@ -1,0 +1,45 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  quality:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: astral-sh/setup-uv@v7
+      - run: uv sync --locked
+      - run: uv run ruff format --check
+      - run: uv run ruff check
+      - run: uv run mypy
+
+  tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: astral-sh/setup-uv@v7
+      - run: uv sync --locked
+      - run: uv run pytest -n auto --cov
+
+  image:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - run: docker build -t stock-forecast .
+      - name: Teste de fumaça com o modelo de produção
+        run: |
+          docker run -d --name api -p 8000:8000 stock-forecast
+          curl --fail --silent --retry 15 --retry-delay 2 --retry-all-errors localhost:8000/health
+          curl --fail --silent -H 'Content-Type: application/json' \
+            -d @docs/exemplo-requisicao.json localhost:8000/api/v1/predictions
+      - if: failure()
+        run: docker logs api
+
+# Entrega contínua: o Render publica a main somente depois que estes jobs passam
+# (autoDeployTrigger: checksPass em render.yaml).

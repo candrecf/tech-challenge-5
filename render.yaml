@@ -1,0 +1,7 @@
+services:
+  - type: web
+    name: itub4-forecast-api
+    runtime: docker
+    plan: free
+    healthCheckPath: /health
+    autoDeployTrigger: checksPass
