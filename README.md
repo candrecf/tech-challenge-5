@@ -1,11 +1,13 @@
 # Previsão de fechamento da ITUB4 com MLOps
 
+[![CI](https://github.com/candrecf/tech-challenge-5/actions/workflows/ci.yml/badge.svg)](https://github.com/candrecf/tech-challenge-5/actions/workflows/ci.yml)
+
 Prevê o **próximo fechamento** da ação preferencial do Itaú Unibanco (ITUB4, B3) com uma LSTM e
 cobre o ciclo de vida completo: coleta, treino, avaliação, registro, API, monitoramento e retreino.
 
 > Projeto acadêmico (Pós Tech MLET, Fase 5). Não é recomendação de investimento.
 
-**API publicada:** _preencher após o deploy_ · **Vídeo:** _preencher após a gravação_
+**API publicada:** <https://itub4-forecast-api.onrender.com/docs> · **Vídeo:** _preencher após a gravação_
 
 ## Requisitos do desafio
 
