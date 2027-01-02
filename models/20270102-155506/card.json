@@ -1,0 +1,71 @@
+{
+  "version": "20270102-155506",
+  "ticker": "ITUB4.SA",
+  "algorithm": "LSTM",
+  "created_at": "2027-01-02T15:55:06.518635Z",
+  "lookback": 30,
+  "feature_names": [
+    "log_return",
+    "volatility_5d",
+    "ma_gap_20d"
+  ],
+  "train_start": "2015-01-02",
+  "train_end": "2024-12-23",
+  "validation_end": "2025-12-23",
+  "test_end": "2026-12-30",
+  "hyperparameters": {
+    "hidden_size": 32.0,
+    "dropout": 0.2,
+    "learning_rate": 0.001,
+    "weight_decay": 0.0001,
+    "batch_size": 64.0,
+    "max_epochs": 100.0,
+    "patience": 10.0,
+    "seed": 42.0,
+    "best_epoch": 14.0
+  },
+  "test_metrics": {
+    "samples": 250,
+    "mae": 0.6029957262357604,
+    "rmse": 0.8787797030397535,
+    "mape": 1.4123023672635644,
+    "directional_accuracy": 49.39759036144578
+  },
+  "benchmarks": {
+    "naive": {
+      "samples": 250,
+      "mae": 0.5984903564453125,
+      "rmse": 0.8717853204596974,
+      "mape": 1.4007502117979842,
+      "directional_accuracy": null
+    },
+    "arima": {
+      "samples": 250,
+      "mae": 0.6012221288778253,
+      "rmse": 0.8758333575939634,
+      "mape": 1.4065173248040443,
+      "directional_accuracy": 49.79919678714859
+    }
+  },
+  "interval_coverage": 91.60000000000001,
+  "error_band": {
+    "lower": -1.7355235930347315,
+    "upper": 1.8586583441856868,
+    "confidence": 0.9
+  },
+  "reference_returns": {
+    "edges": [
+      -0.013347372240139243,
+      -0.003481272454277473,
+      0.003818626754340573,
+      0.013616891129927478
+    ],
+    "shares": [
+      0.2,
+      0.2,
+      0.2,
+      0.2,
+      0.2
+    ]
+  }
+}
